@@ -32,19 +32,36 @@ class NewVisitorTest(unittest.TestCase):
         # Cuando da ENTER, la pagina se actualiza y ahora e la pagina aparece:
         # '1: Comprar flores'
         inputbox.send_keys(Keys.ENTER)
-        time.sleep(1)
+        time.sleep(2)
 
         table = self.browser.find_element(By.ID, "id_list_table")
         rows = table.find_elements(By.TAG_NAME, "tr")
-        self.assertTrue(
-            any(row.text == "1: Comprar flores" for row in rows),
-            "New to-do item did not appear in table"
-        )
+        # self.assertTrue(
+        #     any(row.text == "1: Comprar flores" for row in rows),
+        #     "New to-do item did not appear in table"
+        # )
+        self.assertIn("1: Comprar flores", [rox.text for rox in rows])
 
         # Aun aparece un formulario para agregar otro objeto
         # Ingresa "Usar flores para hacer coronas"
+        inputbox = self.browser.find_element(By.ID, 'id_new_item')
+        inputbox.send_keys("Usar flores para hacer coronas")
 
-        self.fail("Finish the test")
+        # Cuando da ENTER, la pagina se actualiza y ahora e la pagina aparece:
+        # '2: Usar flores para hacer coronas'
+        inputbox.send_keys(Keys.ENTER)
+        time.sleep(2)
+
+        table = self.browser.find_element(By.ID, "id_list_table")
+        rows = table.find_elements(By.TAG_NAME, "tr")
+        # self.assertTrue(
+        #     any(row.text == "1: Comprar flores" for row in rows),
+        #     "New to-do item did not appear in table"
+        # )
+        self.assertIn("2: Usar flores para hacer coronas", [rox.text for rox in rows])
+        self.assertIn("1: Comprar flores", [rox.text for rox in rows])
+
+        #Satisfecho, el usuario va a dormir
 
 
 
