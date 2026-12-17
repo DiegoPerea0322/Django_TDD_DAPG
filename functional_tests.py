@@ -1,5 +1,9 @@
+import time
 import unittest
 from selenium import webdriver
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.by import By
+
 
 class NewVisitorTest(unittest.TestCase):
     def setUp(self):
@@ -15,18 +19,35 @@ class NewVisitorTest(unittest.TestCase):
 
         # Revisa el titulo y encabezado de la pagina
         self.assertIn("To-Do", self.browser.title)
+        header_text = self.browser.find_element(By.TAG_NAME, 'h1').text
+        self.assertIn("To-Do", header_text)
+
+        # La pagina invita al usuario a agregar un objeto a la lista
+        inputbox = self.browser.find_element(By.ID, 'id_new_item')
+        self.assertEqual(inputbox.get_attribute('placeholder'),"Enter a to-do item")
+
+        # El usuario  ingresa "Comprar flores" en la caja de texto
+        inputbox.send_keys("Comprar flores")
+
+        # Cuando da ENTER, la pagina se actualiza y ahora e la pagina aparece:
+        # '1: Comprar flores'
+        inputbox.send_keys(Keys.ENTER)
+        time.sleep(1)
+
+        table = self.browse.find_elements(By.ID, "id_list_table")
+        rows = table.find_elements(By.TAG_NAME, "tr")
+        self.assertTrue(any(row.text == "1: Comprar flores" for row in rows))
+
+        # Aun aparece un formulario para agregar otro objeto
+        # Ingresa "Usar flores para hacer coronas"
 
         self.fail("Finish the test")
 
-# La pagina invita al usuario a agregar un objeto a la lista
 
-# El usuario  ingresa "Comprar flores" en la caja de texto
 
-# Cuando da ENTER, la pagina se actualiza y ahora e la pagina aparece:
-# '1: Comprar flores'
 
-# Aun aparece un formulario para agregar otro objeto
-# Ingresa "Usar flores para hacer coronas"
+
+
 
 # La pagina se actualiza y ambos objetos aparecen en la lista
 
