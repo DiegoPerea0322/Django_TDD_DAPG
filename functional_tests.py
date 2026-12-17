@@ -34,9 +34,12 @@ class NewVisitorTest(unittest.TestCase):
         inputbox.send_keys(Keys.ENTER)
         time.sleep(1)
 
-        table = self.browse.find_elements(By.ID, "id_list_table")
+        table = self.browser.find_element(By.ID, "id_list_table")
         rows = table.find_elements(By.TAG_NAME, "tr")
-        self.assertTrue(any(row.text == "1: Comprar flores" for row in rows))
+        self.assertTrue(
+            any(row.text == "1: Comprar flores" for row in rows),
+            "New to-do item did not appear in table"
+        )
 
         # Aun aparece un formulario para agregar otro objeto
         # Ingresa "Usar flores para hacer coronas"
