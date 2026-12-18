@@ -12,6 +12,11 @@ class NewVisitorTest(unittest.TestCase):
     def tearDown(self):
         self.browser.quit()
 
+    def check_for_row_in_list_table(self,row_text):
+        table = self.browser.find_element(By.ID, 'id_list_table')
+        rows = table.find_elements(By.TAG_NAME, "tr")
+        self.assertIn(row_text, [rox.text for rox in rows])
+
     def test_can_start_a_todo_list(self):
         # El usuario prueba una nueva app para hacer listas de pendientes
         # Entra a la pagina de inicio
@@ -40,7 +45,6 @@ class NewVisitorTest(unittest.TestCase):
         #     any(row.text == "1: Comprar flores" for row in rows),
         #     "New to-do item did not appear in table"
         # )
-        self.assertIn("1: Comprar flores", [rox.text for rox in rows])
 
         # Aun aparece un formulario para agregar otro objeto
         # Ingresa "Usar flores para hacer coronas"
@@ -58,8 +62,8 @@ class NewVisitorTest(unittest.TestCase):
         #     any(row.text == "1: Comprar flores" for row in rows),
         #     "New to-do item did not appear in table"
         # )
-        self.assertIn("2: Usar flores para hacer coronas", [rox.text for rox in rows])
-        self.assertIn("1: Comprar flores", [rox.text for rox in rows])
+        self.assertIn("2: Usar flores para hacer coronas", [row.text for row in rows])
+        self.assertIn("1: Comprar flores", [row.text for row in rows])
 
         #Satisfecho, el usuario va a dormir
 
