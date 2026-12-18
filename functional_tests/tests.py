@@ -1,11 +1,13 @@
+#functional_test\tests.py
+
 import time
 import unittest
 from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.common.by import By
+from django.test import LiveServerTestCase
 
-
-class NewVisitorTest(unittest.TestCase):
+class NewVisitorTest(LiveServerTestCase):
     def setUp(self):
         self.browser = webdriver.Firefox()
 
@@ -20,7 +22,7 @@ class NewVisitorTest(unittest.TestCase):
     def test_can_start_a_todo_list(self):
         # El usuario prueba una nueva app para hacer listas de pendientes
         # Entra a la pagina de inicio
-        self.browser.get('http://localhost:8000')
+        self.browser.get(self.live_server_url)
 
         # Revisa el titulo y encabezado de la pagina
         self.assertIn("To-Do", self.browser.title)
@@ -56,6 +58,7 @@ class NewVisitorTest(unittest.TestCase):
         inputbox.send_keys(Keys.ENTER)
         time.sleep(2)
 
+        # La pagina se actualiza y ambos objetos aparecen en la lista
         table = self.browser.find_element(By.ID, "id_list_table")
         rows = table.find_elements(By.TAG_NAME, "tr")
         # self.assertTrue(
@@ -65,17 +68,4 @@ class NewVisitorTest(unittest.TestCase):
         self.assertIn("2: Usar flores para hacer coronas", [row.text for row in rows])
         self.assertIn("1: Comprar flores", [row.text for row in rows])
 
-        #Satisfecho, el usuario va a dormir
-
-
-
-
-
-
-
-# La pagina se actualiza y ambos objetos aparecen en la lista
-
 # Una vez hecho esto, el usuario se va a dormir
-
-if __name__ == '__main__':
-    unittest.main()

@@ -1,5 +1,6 @@
-from hmac import new
+# lists\tests.py
 
+from hmac import new
 from django.http import HttpRequest
 from django.test import TestCase
 from lists.views import home_page
