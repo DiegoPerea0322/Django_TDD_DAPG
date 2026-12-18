@@ -65,5 +65,41 @@ class NewVisitorTest(LiveServerTestCase):
         self.wait_for_row_in_list_table("2: Usar flores para hacer coronas")
         self.wait_for_row_in_list_table("1: Comprar flores")
 
+        # Una vez hecho esto, el usuario se va a dormir
 
-# Una vez hecho esto, el usuario se va a dormir
+    def test_multiple_users_can_start_lists_at_different_urls(self):
+        # Edith crea una nueva lista
+        self.browser.get(self.live_server_url)
+        inputbox = self.browser.find_element(By.ID, 'id_new_item')
+        inputbox.send_keys("Comprar plumas")
+        inputbox.send_keys(Keys.ENTER)
+        self.wait_for_row_in_list_table("1: Comprar plumas")
+
+        # Edith se da cuenta que su lista tiene una URL unica
+        edith_list_url = self.browser.current_url
+        self.assertRegex(edith_list_url, "/lists/.+")
+
+        # Un nuevo usuario llamado Francis visita el sitio
+        ## Se borran las cookies del navegador, para iniciar una nueva session
+        self.browser.delete_all_cookies()
+
+        # Francis llega a la pagina de inicio, no hay rastro de la lista de Edith
+        self.browser.get(self.live_server_url)
+        page_text = self.browser.find_element(By.TAG_NAME, 'body').text
+        self.assertNotIn("Comprar plumas", page_text)
+
+        # Francis inicia su propia lista, ingresa su primer elemento
+        inputbox = self.browser.find_element(By.ID, 'id_new_item')
+        inputbox.send_keys("Comprar leche")
+        inputbox.send_keys(Keys.ENTER)
+        self.wait_for_row_in_list_table("1: Comprar leche")
+
+        # Francis obtiene su propia URL
+        francis_list_url = self.browser.current_url
+        self.assertRegex(francis_list_url, "/lists/.+")
+        self.assertNotEqual(edith_list_url, francis_list_url)
+
+        # Una vez mas no hay rastro de la lista de Edith
+        page_text = self.browser.find_element(By.TAG_NAME, 'body').text
+        self.assertNotIn("Comprar plumas", page_text)
+        self.assertIn("Comprar leche", page_text)
