@@ -103,3 +103,22 @@ class NewVisitorTest(LiveServerTestCase):
         page_text = self.browser.find_element(By.TAG_NAME, 'body').text
         self.assertNotIn("Comprar plumas", page_text)
         self.assertIn("Comprar leche", page_text)
+
+    def test_layout_and_styling(self):
+        # Edith va a la pagina de inicio
+        self.browser.get(self.live_server_url)
+
+        # La ventana del navegador de edith tiene un tamaño especifico
+        self.browser.set_window_size(1024, 768)
+
+        # Verifica que el formulario esta centrado y comienza una lista
+        inputbox = self.browser.find_element(By.ID, 'id_new_item')
+        inputbox.send_keys("Prueba")
+        inputbox.send_keys(Keys.ENTER)
+        self.wait_for_row_in_list_table("1: Prueba")
+        inputbox = self.browser.find_element(By.ID, 'id_new_item')
+        self.assertAlmostEqual(
+            inputbox.location['x'] + inputbox.size['width'] / 2,
+            512,
+            delta=10
+        )
