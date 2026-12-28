@@ -5,6 +5,7 @@ from django.http import HttpRequest
 from django.test import TestCase
 from lists.views import home_page
 from lists.models import Item, List
+import lxml.html
 
 # Create your tests here.
 class HomePageTest(TestCase):
@@ -13,8 +14,10 @@ class HomePageTest(TestCase):
         self.assertTemplateUsed(response, "home.html")
     def test_renders_input_form(self):
         response = self.client.get("/")
-        self.assertContains(response, '<form method="POST" action="/lists/new">')
-        self.assertContains(response, 'input name="item_text"')
+        parsed = lxml.html.fromstring(response.content)
+        [form] = parsed.cssselect("form[method=POST]")
+        self.assertAlmostEqual(form.get("action"), "/lists/new")
+        [input] = form.cssselect("input[name=item_text]")
     def test_only_saves_item_when_necessary(self):
         self.client.get("/")
         self.assertEqual(Item.objects.count(), 0)
@@ -55,8 +58,10 @@ class ListViewTest(TestCase):
     def test_renders_input_form(self):
         mylist = List.objects.create()
         response = self.client.get(f"/lists/{mylist.id}/")
-        self.assertContains(response, f'<form method="POST" action="/lists/{mylist.id}/add_item">')
-        self.assertContains(response, 'input name="item_text"')
+        parsed = lxml.html.fromstring(response.content)
+        [form] = parsed.cssselect("form[method=POST]")
+        self.assertAlmostEqual(form.get("action"), f"/lists/{mylist.id}/add_item")
+        [input] = form.cssselect("input[name=item_text]")
     def test_displays_only_items_of_that_list(self):
         correct_list = List.objects.create()
         Item.objects.create(text="Item 1", list = correct_list)
